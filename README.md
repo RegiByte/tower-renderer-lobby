@@ -62,9 +62,27 @@ rather than serve it where it could break: on an older tower, or a new major. Ea
 newest upstream tower and, when it passes, opens a pull request that moves `page/` forward; upstream's newest page
 changes reach Lobby with that release.
 
+## Lobby as a theme
+
+Lobby also offers its look as a theme for the tower's own page, for when you want the stock page (or a screen where
+you don't run Lobby's renderer) to look like Lobby. It is the palette, the system type without capitals, the window
+with the main pane inset as a card, quiet floor signs, white worker cards, Raycast-style popovers, the graphite
+terminal and the GitHub-style diffs. It's CSS only, so it has none of what `lobby.js` adds: no inbox, floor menus,
+header line, Stats in the main pane or crew drag. For those, use the renderer at `/r/lobby/`, which stays as it is.
+
+With Lobby installed as above, pick it for one screen in the page's Settings (Appearance → Theme → Lobby). To make it
+the tower's for every screen, set it in the config:
+
+```json
+"renderers": { "page": { "theme": "lobby/lobby" } }
+```
+
+It lives in `theme/lobby.css`, and is offered through `extension.json`'s `themes`. Like the renderer, it relies on the page's classes beyond the
+design tokens, which may change between tower versions.
+
 ## Which version you run
 
-The sidebar's foot shows it: **Lobby 0.9.0** on the Extensions line, before "config · renderers". Its tip says
+The sidebar's foot shows it: **Lobby 0.10.0** on the Extensions line, before "config · renderers". Its tip says
 the commit it was built from (with a `+` when your clone has changes of its own), the day of the build and the
 tower's version; press it to copy that line, for a bug report. Releases are tagged `v<version>`, after the number
 in `VERSION`, and [CHANGELOG.md](CHANGELOG.md) says what each one changed (each tag's message carries its section

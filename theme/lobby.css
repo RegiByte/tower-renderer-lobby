@@ -1,0 +1,382 @@
+/*
+ * Lobby, as a theme: Lobby's look over the tower's own page, with none of its behaviour. The window is Arc's (the
+ * sidebar is the tinted chrome, the main pane a card set into it), the rows Things', the popovers Raycast's, the type
+ * the system's, a step lighter and without capitals, and the diffs GitHub's.
+ *
+ * Lobby's extension offers it as lobby/lobby for the `page` renderer: pick it in the page's Settings (Appearance) for
+ * one screen, or set renderers.page.theme to it for the tower. The Lobby renderer (/r/lobby/) is the full version: its
+ * inbox, floor menus, header line, Stats in the main pane and crew drag are lobby.js, which a theme can't carry.
+ *
+ * Tokens first, in both schemes and in more contrast; then the character tokens, which reshape every renderer and
+ * view; then the best-effort rules on the page's own classes, carried from lobby.css, which may need a change when
+ * the page changes (docs/extending/renderers.md, "Write a theme"). The tower puts this file in a cascade layer of its
+ * own, over the page's every layer, so no rule here names one, and no rule restyles a bare element the shared
+ * components' classes style too (a `button { … }` here would outweigh every .icon-btn and .chip).
+ */
+
+/* ── The palette: the system's greys and hues. Attention keeps its meaning (needs red, working amber, ready green,
+   quiet grey); only the hues move. */
+:root {
+  color-scheme: light;
+  --wall: #e6e6eb;
+  --panel: #ffffff;
+  --panel-2: #f2f2f5;
+  --sunk: #ebebef;
+  --line: #e0e0e5;
+  --line-strong: #8a8a93;
+  --ink: #1d1d1f;
+  --muted: #48484f;
+  --faint: #5f5f67;
+  --deco: #b4b4bc;
+  --accent: #0a62d0;
+  --accent-wash: #e3edfb;
+  --needs: #e0261b;
+  --offered: #0a62d0;
+  --ready: #34c759;
+  --working: #ff9f0a;
+  --quiet: #a1a1a8;
+  --broken: #9b2a22;
+  --needs-text: #c4150b;
+  --ready-text: #1d7433;
+  --working-text: #995500;
+  --broken-text: #9b2a22;
+  --on-needs: #ffffff;
+  --on-offered: #ffffff;
+  --on-ready: #1d1d1f;
+  --on-working: #1d1d1f;
+  --on-quiet: #1d1d1f;
+  --on-broken: #ffffff;
+  --shadow: 0 0 0 .5px #0000001a, 0 1px 2px #0000000f, 0 4px 12px -6px #0000001f;
+  --shadow-pop: 0 0 0 .5px #00000026, 0 24px 64px -16px #00000047;
+  --shadow-card: 0 0 0 .5px #00000014, 0 1px 3px #0000000d;
+  --shadow-lift: 0 0 0 .5px #0000001a, 0 2px 4px -1px #0000000f, 0 10px 24px -12px #00000040;
+  --card-hover: #ffffff;
+  --backdrop: #00000026;
+  --added: #116329; --removed: #a40e26; --added-wash: #e6ffec; --removed-wash: #ffebe9; --added-gutter: #ccffd8; --removed-gutter: #ffd7d5;
+  --added-word: #abf2bc; --removed-word: #ffcecb;
+  --syn-keyword: #a0111f; --syn-string: #0a3069; --syn-number: #0550ae; --syn-comment: #57606a; --syn-title: #6639ba; --syn-type: #953800;
+  --syn-attr: #0550ae; --syn-regexp: #116329;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme='light']) {
+    color-scheme: dark;
+    --wall: #161618;
+    --panel: #222225;
+    --panel-2: #2c2c30;
+    --sunk: #1a1a1c;
+    --line: #36363b;
+    --line-strong: #7c7c84;
+    --ink: #f2f2f4;
+    --muted: #b8b8bf;
+    --faint: #9a9aa2;
+    --deco: #5c5c63;
+    --accent: #4c9bff;
+    --accent-wash: #1d3150;
+    --needs: #ff5a52;
+    --offered: #4c9bff;
+    --ready: #32d74b;
+    --working: #ffa926;
+    --quiet: #8e8e93;
+    --broken: #c4554c;
+    --needs-text: #ff7d76;
+    --ready-text: #4cd964;
+    --working-text: #ffb340;
+    --broken-text: #ff8a80;
+    --on-needs: #111113;
+    --on-offered: #111113;
+    --on-ready: #111113;
+    --on-working: #111113;
+    --on-quiet: #111113;
+    --on-broken: #ffffff;
+    --shadow: 0 0 0 .5px #ffffff12, 0 6px 16px -8px #000000b3;
+    --shadow-pop: 0 0 0 .5px #ffffff1f, 0 24px 64px -16px #000000d9;
+    --shadow-card: 0 0 0 .5px #ffffff0f, 0 1px 3px #00000066;
+    --shadow-lift: 0 0 0 .5px #ffffff1f, 0 2px 4px -1px #00000080, 0 12px 28px -12px #000000cc;
+    --card-hover: #29292d;
+    --backdrop: #00000073;
+    --added: #56d364; --removed: #ff8b84; --added-wash: #1b3325; --removed-wash: #3b2124; --added-gutter: #21422c; --removed-gutter: #4d272b;
+    --added-word: #1c4429; --removed-word: #572428;
+    --syn-keyword: #ff8f87; --syn-string: #a5d6ff; --syn-number: #9cd1ff; --syn-comment: #a3acb6; --syn-title: #d8b4fe; --syn-type: #ffb26b;
+    --syn-attr: #9cd1ff; --syn-regexp: #8ee99a;
+  }
+}
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+  --wall: #161618;
+  --panel: #222225;
+  --panel-2: #2c2c30;
+  --sunk: #1a1a1c;
+  --line: #36363b;
+  --line-strong: #7c7c84;
+  --ink: #f2f2f4;
+  --muted: #b8b8bf;
+  --faint: #9a9aa2;
+  --deco: #5c5c63;
+  --accent: #4c9bff;
+  --accent-wash: #1d3150;
+  --needs: #ff5a52;
+  --offered: #4c9bff;
+  --ready: #32d74b;
+  --working: #ffa926;
+  --quiet: #8e8e93;
+  --broken: #c4554c;
+  --needs-text: #ff7d76;
+  --ready-text: #4cd964;
+  --working-text: #ffb340;
+  --broken-text: #ff8a80;
+  --on-needs: #111113;
+  --on-offered: #111113;
+  --on-ready: #111113;
+  --on-working: #111113;
+  --on-quiet: #111113;
+  --on-broken: #ffffff;
+  --shadow: 0 0 0 .5px #ffffff12, 0 6px 16px -8px #000000b3;
+  --shadow-pop: 0 0 0 .5px #ffffff1f, 0 24px 64px -16px #000000d9;
+  --shadow-card: 0 0 0 .5px #ffffff0f, 0 1px 3px #00000066;
+  --shadow-lift: 0 0 0 .5px #ffffff1f, 0 2px 4px -1px #00000080, 0 12px 28px -12px #000000cc;
+  --card-hover: #29292d;
+  --backdrop: #00000073;
+  --added: #56d364; --removed: #ff8b84; --added-wash: #1b3325; --removed-wash: #3b2124; --added-gutter: #21422c; --removed-gutter: #4d272b;
+  --added-word: #1c4429; --removed-word: #572428;
+  --syn-keyword: #ff8f87; --syn-string: #a5d6ff; --syn-number: #9cd1ff; --syn-comment: #a3acb6; --syn-title: #d8b4fe; --syn-type: #ffb26b;
+  --syn-attr: #9cd1ff; --syn-regexp: #8ee99a;
+}
+
+/* More contrast: darker secondary text and visible lines. */
+:root[data-contrast='more'] { --muted: #35353b; --faint: #45454c; --deco: #5f5f67; --line: #8a8a93; }
+@media (prefers-contrast: more) { :root { --muted: #35353b; --faint: #45454c; --deco: #5f5f67; --line: #8a8a93; } }
+@media (prefers-color-scheme: dark) { :root[data-contrast='more']:not([data-scheme='light']) { --muted: #d6d6dc; --faint: #c0c0c7; --deco: #9a9aa2; --line: #7c7c84; } }
+:root[data-contrast='more'][data-scheme='dark'] { --muted: #d6d6dc; --faint: #c0c0c7; --deco: #9a9aa2; --line: #7c7c84; }
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-scheme='light']) { --muted: #d6d6dc; --faint: #c0c0c7; --deco: #9a9aa2; --line: #7c7c84; } }
+@media (prefers-contrast: more) { :root[data-scheme='dark'] { --muted: #d6d6dc; --faint: #c0c0c7; --deco: #9a9aa2; --line: #7c7c84; } }
+
+/* ── Character: the tokens every renderer and view reads. */
+:root, :root[data-scheme] {
+  /* A graphite terminal in both schemes, in place of the core's green-black. */
+  --enamel: #1e1e21;
+  --enamel-2: #2a2a2e;
+}
+:root {
+  --ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Atkinson Hyperlegible', sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Overpass', sans-serif;
+  --radius: 8px;
+  --radius-s: 4px;
+  --radius-l: 12px;
+  --selected: inset 0 0 0 1px var(--accent);
+
+  /* The accent marks the one emphasized action; the pointer, a soft grey wash. */
+  --primary: var(--accent);
+  --on-primary: var(--on-offered);
+  --hover: color-mix(in oklab, var(--ink) 6%, transparent);
+  --radius-card: var(--radius);
+  --radius-control: 6px;
+  --radius-primary: 6px;
+
+  /* Type: weights a step lighter, no shouting capitals, tracking at the system's. */
+  --display-weight: 700;
+  --name-weight: 600;
+  --label-weight: 600;
+  --brand-weight: 700;
+  --heading: var(--ink);
+  --heading-case: none;
+  --heading-tracking: -.01em;
+  --name-tracking: 0;
+  --label-case: none;
+  --label-tracking: .02em;
+  --body-tracking: -.003em;
+
+  /* Floors read as quiet section heads: no plate in the project's colour, no bar, a small badge. */
+  --p-plate-mix: 0%;
+  --p-plate-edge-mix: 0%;
+  --p-plate-text-mix: 0%;
+  --sign-bar: 0px;
+  --sign-badge: 18px;
+
+  /* The window: a transparent sidebar on the wall, the main pane a card inset in it. */
+  --side-surface: transparent;
+  --side-rule: transparent;
+  --main-surface: var(--panel);
+  --main-inset: 8px;
+  --main-radius: var(--radius-l);
+  --main-shadow: var(--shadow-card);
+  --main-pad: var(--sp-l);
+  --dock-surface: transparent;
+
+  /* Workers: raised white cards; the lamp carries attention, so no status edge or ring. */
+  --card-surface: var(--panel);
+  --status-edge: 0px;
+  --status-ring-mix: 0%;
+}
+
+/* ── Best effort, beyond tokens: lobby.css's rules on the page's own classes, without the ones that need lobby.js
+   (the inbox, the floor menus, the header line, Stats in the main pane, the crew drag) and without its hiding: what
+   Lobby moves into a menu stays where the page draws it. */
+
+/* The window. */
+body { background: var(--wall); }
+.side { background: transparent; border-right: 0; }
+
+/* Type. */
+.brand h1 { font: 700 var(--fs-xl)/1 var(--display); text-transform: none; letter-spacing: -.01em; }
+.brand .version { display: none; }
+.eyebrow { font: 600 var(--fs-xs)/1 var(--ui); letter-spacing: .02em; text-transform: none; color: var(--faint); }
+dialog h2 { font: 700 var(--fs-xl)/1.2 var(--display); text-transform: none; letter-spacing: -.01em; }
+.sess .call, .away .call, .past .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
+kbd { font-weight: 500; background: var(--panel-2); color: var(--muted); box-shadow: inset 0 0 0 .5px var(--line-strong); }
+.icon-btn:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); border-color: transparent; }
+
+/* The glance: what waits on you loud, the other counts at a whisper, none at zero. */
+.glance .chip { font-size: var(--fs-xs); font-weight: 500; background: transparent; color: var(--muted); }
+.glance .chip b { font-weight: 700; color: var(--ink); }
+.tally .chip.zero { display: none; }
+.tally .chip.waits.some { background: var(--c); color: var(--on); box-shadow: none; padding-inline: var(--sp-m); }
+.tally .chip.waits.some b { color: inherit; }
+.tally .chip.waits.some .lamp { background: var(--on); }
+.tally.clear::before { content: 'All quiet'; padding: 1px var(--sp-s); color: var(--faint); font-size: var(--fs-xs); }
+
+/* Floors: section heads on the wall, their colour the badge alone; their buttons show on hover. */
+.floors { gap: var(--sp-m); }
+.floor.folded + .floor.folded { margin-top: calc(var(--sp-2xs) - var(--sp-m)); }
+.floors .sign { padding: var(--sp-2xs) 0 var(--sp-2xs) var(--sp-s); gap: var(--sp-s); background: var(--wall); border: 0; box-shadow: none; color: var(--ink); border-radius: var(--radius); }
+.floors .sign:hover { background: color-mix(in oklab, var(--ink) 5%, var(--wall)); }
+.floors .sign .num { min-width: 18px; min-height: 18px; padding: 0 3px; border-radius: 5px; font: 700 10px/1 var(--ui); }
+.floors .sign .name { font: 600 var(--fs-m)/1.35 var(--ui); letter-spacing: 0; text-transform: none; }
+.floors .sign .fold .icon { color: var(--faint); }
+.floors .sign .summary .chip:not(.waits.some) { background: transparent; color: var(--muted); font-weight: 600; }
+.floors .sign > button, .floors .sign > tower-menu-area > button { opacity: 0; background: transparent; border-color: transparent; transition: opacity .12s ease-out; }
+.floors .sign:is(:hover, :focus-within) > button, .floors .sign:is(:hover, :focus-within) > tower-menu-area > button { opacity: 1; }
+.floors .sign > button:hover, .floors .sign > tower-menu-area > button:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+@media (hover: none) { .floors .sign > button, .floors .sign > tower-menu-area > button { opacity: 1; } }
+
+/* A tray opened in place: a sunk well. */
+.floor .tray-open { padding: var(--sp-s) var(--sp-xs); border-radius: var(--radius); background: var(--sunk); box-shadow: inset 0 1px 2px #0000000f; }
+
+/* Workers: raised cards that lift by their shadow alone; a card that waits on you tinted in its colour, the selected
+   one in the accent; gone home, flat. */
+.sessions, .crew-group { gap: var(--sp-2xs); }
+.sess { padding: var(--sp-s) var(--sp-m); border: 1px solid transparent; border-radius: var(--radius); transition: box-shadow .18s ease-out, background-color .18s ease-out; }
+.floors .sess:active { box-shadow: var(--shadow-card); transition-duration: .06s; }
+.sess.gone { background: transparent; box-shadow: none; }
+.floors .sess.gone:is(:hover, :focus-within) { background: var(--card-hover); opacity: 1; }
+.sess.waits, .sess.waits.needs { background: color-mix(in oklab, var(--c) 12%, var(--panel)); border-color: transparent; }
+.sess.sel, .floors .sess.sel { background: var(--accent-wash); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.sess .lamp { width: 8px; height: 8px; }
+.sess .st { font-weight: 500; color: var(--faint); }
+.sess .line { font-size: var(--fs-xs); color: var(--faint); }
+.draft:hover, .past:hover, .dir:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.draft.sel, .past.sel { background: var(--accent-wash); box-shadow: none; }
+
+/* A worker's Resume and Let go, on a pointed-at card: a small floating toolbar, Resume filled as the way on. */
+.floors .sess .act.resumes :is(button, .held) { border: 0; border-radius: 5px; font: 500 var(--fs-xs)/1 var(--ui); text-transform: capitalize; box-shadow: none; }
+.floors .sess .act.resumes > :first-child { background: var(--accent); color: var(--on-offered); }
+.floors .sess .act.resumes > button:first-child:hover { background: color-mix(in oklab, var(--accent) 86%, #000); }
+
+/* The foot. */
+.side .extensions-open { background: none; color: var(--faint); }
+.side .extensions-open b { color: var(--muted); font-weight: 600; }
+.side .extensions-open:is(:hover, :focus-visible, .on) { background: none; color: var(--ink); }
+.extensions-pop .extension-row { border-radius: var(--radius-s); }
+
+/* Sheets, popovers and the palette: Raycast's floating panel. */
+dialog { border: 0; border-radius: var(--radius-l); box-shadow: var(--shadow-pop); }
+dialog::backdrop { backdrop-filter: blur(2px); }
+dialog.palette { margin-top: 16vh; border-radius: 14px; }
+#palette-input { font-size: var(--fs-2xl); padding: var(--sp-xl); }
+.pal-item { padding: var(--sp-m); border-radius: var(--radius); }
+.pal-item[aria-selected="true"] { background: var(--accent-wash); box-shadow: none; }
+.pal-group { font-weight: 600; }
+.region-menu, .shell-pick:not(tower-popover), .settings-pop, tower-popover [data-slot="popover-content"] { border: 0; border-radius: var(--radius); box-shadow: var(--shadow-pop); }
+#toasts .toast { border: 0; border-radius: var(--radius); box-shadow: var(--shadow-pop); }
+.settings h2, .spawn-form h2, #dialog [data-slot="dialog-title"] { font: 700 var(--fs-m)/1.2 var(--display); letter-spacing: 0; text-transform: none; }
+:is(.settings-pop, #settings) .settings h2 { font: 700 var(--fs-l)/1.2 var(--display); letter-spacing: -.01em; text-transform: none; }
+:is(.settings-pop, #settings) .settings h3 { font: 600 var(--fs-s)/1.2 var(--ui); }
+:is(.settings-pop, #settings) .settings .seg { background: color-mix(in oklab, var(--ink) 7%, transparent); border-radius: var(--radius-s); padding: 2px; }
+:is(.settings-pop, #settings) .settings .seg button { border-radius: 5px; font-weight: 500; }
+:is(.settings-pop, #settings) .settings .seg button.on { box-shadow: var(--shadow-card); }
+.keys > h3 { font: 600 var(--fs-s)/1.2 var(--ui); color: var(--faint); }
+:is(.spawn-form, .settings) :is(input, textarea, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
+
+/* Floor signs outside the sidebar (the new worker's form, the shell picker) match the sidebar's. */
+.spawn-form header .sign { background: transparent; border: 0; box-shadow: none; color: var(--ink); }
+.spawn-form header .sign .num { min-width: 18px; min-height: 18px; padding: 0 3px; border-radius: 5px; font: 700 10px/1 var(--ui); }
+.spawn-form header .sign .name { font: 600 var(--fs-m)/1.35 var(--ui); text-transform: none; letter-spacing: 0; }
+
+/* The shells' dock: tabs as quiet words, the open one on a plate. */
+.dock .tab { border: 0; border-radius: var(--radius-s); color: var(--muted); background: transparent; box-shadow: none; }
+.dock .tab:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.dock .tab.open { background: color-mix(in oklab, var(--ink) 9%, transparent); color: var(--ink); box-shadow: none; }
+.dock .tab .what { font-weight: 600; }
+.dock .tab-add { border: 0; border-radius: var(--radius-s); background: transparent; box-shadow: none; }
+.dock .tip { color: var(--faint); font-size: var(--fs-xs); }
+
+/* ── The main pane. A view's head is the card's toolbar: no frame, a hairline under it. */
+.main [data-view] :is(.bar, .shelf-head) { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.main [data-view] .shelf-head .label { font: 700 var(--fs-xl)/1.1 var(--display); letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.main [data-view] .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
+.main [data-view] .bar-info .call { font: 700 var(--fs-xl)/1 var(--display); letter-spacing: -.01em; }
+.main [data-view] .hello .big { font: 700 var(--fs-3xl)/1.1 var(--display); letter-spacing: -.015em; text-transform: none; }
+
+/* Tabs: quiet words, the open one on a soft plate, as a toolbar's segmented control draws it. */
+.main [data-view] .pane-tab { border: 0; border-radius: var(--radius-s); background: transparent; color: var(--muted); font-weight: 500; box-shadow: none; }
+.main [data-view] .pane-tab:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.main [data-view] .pane-tab.on { color: var(--ink); background: color-mix(in oklab, var(--ink) 9%, transparent); box-shadow: none; }
+
+/* The archive and the extensions: plain lists on the card, each extension a card like the workers. */
+.main [data-view="tower/archive"] .archive { border: 0; border-radius: 0; background: transparent; }
+.main [data-view="tower/archive"] .past:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.main [data-view="tower/archive"] .filter { border: 0; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.main [data-view="tower/extensions"] .extensions { border: 0; border-radius: 0; background: transparent; }
+.main [data-view="tower/extensions"] .extension-entry { border: 0; border-radius: var(--radius); background: var(--panel-2); box-shadow: var(--shadow-card); }
+.main [data-view="tower/extensions"] .extension-entry:not(.quiet) { box-shadow: inset 3px 0 0 var(--c), var(--shadow-card); }
+.main [data-view="tower/extensions"] .extension-entry .title { font-weight: 600; }
+
+/* "Needs you": a banner in red, a halo'd dot before what it asked. */
+.main [data-view="tower/card"] .ask { align-items: center; gap: var(--sp-m); border: 0; border-radius: var(--radius);
+  background: color-mix(in oklab, var(--needs) 9%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--needs) 22%, transparent); }
+.main [data-view="tower/card"] .ask::before { content: ''; flex: none; width: 10px; height: 10px; margin-left: 4px; border-radius: 50%; background: var(--needs);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--needs) 20%, transparent); }
+.main [data-view="tower/card"] .ask .call { font: 700 var(--fs-m)/1.2 var(--ui); letter-spacing: 0; }
+.main [data-view="tower/card"] .bar-sub { color: var(--faint); font-size: var(--fs-xs); }
+.main [data-view="tower/card"] .bar-details dt { color: var(--faint); font-size: var(--fs-xs); }
+.main [data-view="tower/card"] .bar-details dd { font: var(--fs-s)/1.45 var(--ui); }
+
+/* The Brief: a conversation, not a log. Yours tinted in the accent at the right, the agent's on a soft plate at a
+   reading measure, labels quiet, copy buttons only while pointed at. */
+.main .brief-view .bubble { border: 0; padding: var(--sp-m) var(--sp-l); border-radius: 14px; }
+.main .brief-view .bubble.you { max-width: min(72%, 680px); background: color-mix(in oklab, var(--accent) 13%, var(--panel)); border-bottom-right-radius: 4px; }
+.main .brief-view .bubble.agent { justify-self: start; max-width: min(100%, 84ch); background: var(--panel-2); border-bottom-left-radius: 4px; }
+.main .brief-view .bubble.peer { border: 1px dashed var(--line-strong); }
+.main .brief-view .bubble.sent { border: 1px dashed var(--line); }
+.main .brief-view .bubble.step { padding: var(--sp-2xs) 0; background: none; }
+.main .brief-view .bubble > header { font: 600 var(--fs-xs)/1.3 var(--ui); letter-spacing: .02em; color: var(--faint); }
+.main .brief-view .bubble > header .acts { opacity: 0; transition: opacity .12s ease-out; }
+.main .brief-view .bubble:is(:hover, :focus-within) > header .acts { opacity: 1; }
+.main .brief-view .brief-conv > h4 { display: flex; align-items: center; gap: var(--sp-m); color: var(--faint); font: 500 var(--fs-xs)/1 var(--ui); letter-spacing: 0; text-transform: none; }
+.main .brief-view .brief-conv > h4::before, .main .brief-view .brief-conv > h4::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.main .brief-view .brief-conv + .brief-conv { border-top: 0; }
+
+/* Reviews: notes as soft cards, a new one marked by an accent edge. */
+.main .reviews-panel .note { border: 0; border-radius: var(--radius); background: var(--panel-2); box-shadow: none; }
+.main .reviews-panel .note.new, .main .reviews-panel .note.mine { box-shadow: inset 3px 0 0 var(--accent); }
+.main .reviews-panel .note.resolved { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.main .reviews-panel textarea:focus { outline: 3px solid color-mix(in oklab, var(--accent) 30%, transparent); outline-offset: 0; border-color: var(--accent); }
+
+/* Stats: tiles as cards, its choices as segments. */
+.stats-panel .tile { background: var(--panel); border: 0; border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.stats-panel .tile b { font-weight: 700; letter-spacing: -.01em; }
+.stats-panel :is(.scopes, .ranges) button:not(.icon-btn) { border: 0; border-radius: var(--radius-s); background: transparent; color: var(--muted); font-weight: 500; box-shadow: none; }
+.stats-panel :is(.scopes, .ranges) button:not(.icon-btn):hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.stats-panel :is(.scopes, .ranges) button.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-card); }
+
+/* The terminal: the graphite ground to its edges (the DOM renderer paints it inline, hence !important), its own
+   tracking, and a quiet scrollbar. */
+.main .screen, .shell-pane { background: var(--enamel); }
+.xterm, .xterm .xterm-scrollable-element, .xterm .xterm-viewport, .xterm .xterm-screen, .xterm .xterm-rows { background-color: var(--enamel) !important; }
+.xterm { letter-spacing: normal; }
+.xterm .xterm-viewport { scrollbar-color: #ffffff33 transparent; }
+.xterm .xterm-scrollable-element > .scrollbar > .slider { background: #ffffff33 !important; }
+.xterm .xterm-scrollable-element > .scrollbar { background: transparent !important; }
+
+/* The rail, when the sidebar folds. */
+.rail .count { box-shadow: none; }
