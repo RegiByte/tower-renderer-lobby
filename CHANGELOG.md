@@ -6,6 +6,15 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-14
+
+### Added
+- Lobby's look as a theme for the tower's own page, beside the Lobby renderer: pick **Lobby** in the page's Settings
+  (Appearance → Theme), or set `renderers.page.theme` to `lobby/lobby` for every screen. It brings the palette, the
+  type, the inset main pane, quiet floor signs, white worker cards, the popovers, the graphite terminal and the
+  GitHub-style diffs to the stock page. The inbox, floor menus and the other parts `lobby.js` adds stay in the
+  renderer only.
+
 ## [0.9.0] - 2026-12-12
 
 ### Changed
@@ -227,7 +236,9 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...v0.7.0
