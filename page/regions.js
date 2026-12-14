@@ -155,6 +155,9 @@ export function regions(deps) {
     commandKit.display(subject)
   }
 
+  /** A web link ⌘-clicked in a worker's terminal, in Tower.app: the default browser, outside the app. @param {string} url */
+  const openOutside = async (url) => void (await native?.postMessage({ t: 'outside', url }))
+
   /** @param {HTMLElement} host @param {`terminal/${string}` | `shell/${string}` | `job/${string}`} path @returns {TermViewHandle} */
   const terminal = (host, path) => {
     if (path.startsWith('job/')) return jobTerminal(host, path.slice('job/'.length))
@@ -178,7 +181,8 @@ export function regions(deps) {
         cwd: () => /** @type {string} */ (shell ? board().shells.find((sh) => sh.id === id)?.cwd : findCard(board(), id)?.cwd),
         edit: (path, line) => tower.call('edit', { path, line }),
       },
-      ...(!shell && native && { link: (/** @type {string} */ url) => void openWeb(id, url).catch((err) => commandKit.toast(err.message)) }),
+      // A tower before fliptaboada/the-tower#46 passes no click: there every link opens the web page.
+      ...(!shell && native && { link: (/** @type {string} */ url, /** @type {MouseEvent | undefined} */ click) => void (click?.metaKey ? openOutside(url) : openWeb(id, url)).catch((err) => commandKit.toast(err.message)) }),
     })
     terminals.add(handle)
     return { ...handle, close: () => (terminals.delete(handle), host.classList.remove('claude-term'), handle.close()) }

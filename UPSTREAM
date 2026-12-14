@@ -2,7 +2,8 @@
 # checked with. sync.sh builds Lobby from it on a tower whose API has the same major and this minor or newer; the
 # nightly check moves it forward in a pull request once a newer upstream passes.
 # One exception: regions.js carries fliptaboada/the-tower's commits ac6cd876 (a web link clicked in a worker's
-# terminal opens as the worker's web page) and 69b9ea6c (each page a tab of its own), loading what they need
+# terminal opens as the worker's web page), 69b9ea6c (each page a tab of its own) and 59494625 (a ⌘-clicked one opens in
+# the default browser), loading what they need
 # (`/lib/browser-tab.js`, `webSubject`) only when the tower has it: upstream's tower doesn't yet, so there a link opens
 # a browser tab as before. A newer upstream that has them replaces the port.
 commit=615bbb102f007faf6cb11ee2e844377e880eb490
