@@ -17,6 +17,7 @@ fixes or polishes what is there.
 - The rail stands on the window's chrome, as the sidebar does, and the open entry is a raised tile, as a segmented
   control draws its choice. Floors' count of waits takes the colour of the loudest wait, as the inbox's count does.
   The Lobby theme for the tower's own page draws the rail the same way.
+- On the rail, Lobby goes by its name and a door of its own, not the page's plain glyph.
 
 ## [0.11.0] - 2026-12-19
 
