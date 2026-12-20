@@ -6,6 +6,18 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-20
+
+### Changed
+- Lobby now runs the tower's v2.78.0 page, so it needs a tower at API 2.115 or newer within 2.x (v2.78.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.11.0 still runs there.
+- New from the tower's v2.72 to v2.78 pages: the rail, a column on the window's left edge that switches between
+  Floors, the surfaces extensions add (Messages) and the tower's other renderers, each framed over the sidebar and
+  the main pane. The renderers' links leave the sidebar's foot for it.
+- The rail stands on the window's chrome, as the sidebar does, and the open entry is a raised tile, as a segmented
+  control draws its choice. Floors' count of waits takes the colour of the loudest wait, as the inbox's count does.
+  The Lobby theme for the tower's own page draws the rail the same way.
+
 ## [0.11.0] - 2026-12-19
 
 ### Changed
